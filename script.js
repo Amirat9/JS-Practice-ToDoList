@@ -103,7 +103,7 @@ function onAddItemSubmit(e) {
 // Set an item to edit mode
 function setItemToEditMode(item) {
   isEditeMode = true;
-  const items = Array.from(itemList.children);
+  const items = Array.from(itemList);
   items.forEach((i) => { 
     i.classList.remove('edit-mode'); 
   });
@@ -126,13 +126,15 @@ function removeItem(e) {
     }
   } else if(e.target.tagName === 'LI') {
     if(isEditeMode) {
-      isEditeMode = false;
-      e.target.classList.remove('edit-mode');
-      formBtn.style.backgroundColor = '#0000FF';
-      itemInput.value = '';
-    } else {
-      setItemToEditMode(e.target);
-    }
+      const items = Array.from(itemList.children);
+      items.forEach((item) =>{
+        item.classList.remove('edit-mode');
+      })
+      e.target.classList.add('edit-mode');
+      itemInput.value = e.target.firstChild.textContent;
+    } 
+      else {
+        setItemToEditMode(e.target);}
   }
 }
 
