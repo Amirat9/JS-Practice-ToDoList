@@ -103,7 +103,7 @@ function onAddItemSubmit(e) {
 // Set an item to edit mode
 function setItemToEditMode(item) {
   isEditeMode = true;
-  const items = Array.from(itemList);
+  const items = Array.from(itemList.children);
   items.forEach((i) => { 
     i.classList.remove('edit-mode'); 
   });
