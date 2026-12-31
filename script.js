@@ -231,12 +231,8 @@ function removeItemFromLocalStorage(item) {
     itemsFromLocalStorage = JSON.parse(localStorage.getItem('items'));
   }
 
-  itemsFromLocalStorage.forEach((itemFromLocalStorage, index) => { 
-    if (item === itemFromLocalStorage) {
-      itemsFromLocalStorage.splice(index,1);
-      localStorage.setItem('items', JSON.stringify(itemsFromLocalStorage));
-    }
-  });
+  itemsFromLocalStorage = itemsFromLocalStorage.filter((itemFromLocalStorage) => item !== itemFromLocalStorage);
+  localStorage.setItem('items', JSON.stringify(itemsFromLocalStorage));
 }
 
 // Event Listeners
