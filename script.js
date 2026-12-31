@@ -1,32 +1,31 @@
 // Global DOM variables
-const itemForm = document.getElementById('item-form');
-const formBtn = itemForm.querySelector('.btn');
-const itemInput = document.getElementById('item-input');
-const itemList = document.getElementById('item-list');
-const clearButton = document.getElementById('clear');
-const itemFilter = document.getElementById('filter');
+const itemForm = document.getElementById("item-form");
+const formBtn = itemForm.querySelector(".btn");
+const itemInput = document.getElementById("item-input");
+const itemList = document.getElementById("item-list");
+const clearButton = document.getElementById("clear");
+const itemFilter = document.getElementById("filter");
 let isEditeMode = false;
-
 
 // Utility Functions
 // Create a new Icon element for the button
 function createIcon() {
-  const icon = document.createElement('i');
-  icon.className = 'fa-solid fa-xmark';
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-xmark";
   return icon;
 }
 
 // Create a new Button element
 function createButton(icon) {
-  const button = document.createElement('button');
-  button.className = 'remove-item btn-link text-red';
+  const button = document.createElement("button");
+  button.className = "remove-item btn-link text-red";
   button.appendChild(icon);
   return button;
 }
 
 // Create a new li element for the list
 function createItemElement(newItem, button) {
-  const newItemElement = document.createElement('li');
+  const newItemElement = document.createElement("li");
   const textNode = document.createTextNode(newItem);
   newItemElement.appendChild(textNode);
   newItemElement.appendChild(button);
@@ -34,9 +33,12 @@ function createItemElement(newItem, button) {
 }
 
 // Pervent duplicate items
-function isDuplicateItem(newItem) { 
+function isDuplicateItem(newItem) {
   const items = Array.from(itemList.children);
-  return items.some(item => item.firstChild.textContent.toLowerCase() === newItem.toLowerCase());
+  return items.some(
+    (item) =>
+      item.firstChild.textContent.toLowerCase() === newItem.toLowerCase(),
+  );
 }
 
 // Add the new item from the input to the list
@@ -45,34 +47,33 @@ function onAddItemSubmit(e) {
   const newItem = itemInput.value;
 
   // Validate Input
-  if (newItem === '') {
-    alert('Please add an item');
+  if (newItem === "") {
+    alert("Please add an item");
     return;
   }
 
-  if (isDuplicateItem(newItem)) { 
-    alert('This item already exists');
+  if (isDuplicateItem(newItem)) {
+    alert("This item already exists");
     return;
   }
 
   // Edit mode
-  if (isEditeMode) { 
+  if (isEditeMode) {
     const items = Array.from(itemList.children);
-    items.forEach((item) => { 
-      if (item.classList.contains('edit-mode')) {
+    items.forEach((item) => {
+      if (item.classList.contains("edit-mode")) {
         changeItemInLocalStorage(item.firstChild.textContent, newItem);
         item.firstChild.textContent = newItem;
-        item.classList.remove('edit-mode');
-        formBtn.style.backgroundColor = '#333';
+        item.classList.remove("edit-mode");
+        formBtn.style.backgroundColor = "#333";
         formBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Item';
-        itemInput.value = '';
+        itemInput.value = "";
         isEditeMode = false;
       }
     });
     return;
   }
 
-  
   // Create the icon
   const icon = createIcon();
 
@@ -88,7 +89,7 @@ function onAddItemSubmit(e) {
   // return the filter and clear-all button after adding an item
   clearUI();
 
-  itemInput.value = '';
+  itemInput.value = "";
 
   // Add item to local storage
   addItemToLocalStorage(newItem);
@@ -98,37 +99,38 @@ function onAddItemSubmit(e) {
 function setItemToEditMode(item) {
   isEditeMode = true;
   const items = Array.from(itemList.children);
-  items.forEach((i) => { 
-    i.classList.remove('edit-mode'); 
+  items.forEach((i) => {
+    i.classList.remove("edit-mode");
   });
 
-  item.classList.add('edit-mode');
-  formBtn.style.backgroundColor = '#228B22';
-  formBtn.textContent = 'Edit Item';
+  item.classList.add("edit-mode");
+  formBtn.style.backgroundColor = "#228B22";
+  formBtn.textContent = "Edit Item";
   itemInput.value = item.firstChild.textContent;
 }
 
 // Remove an item from the list
 function removeItem(e) {
-  if (e.target.parentElement.classList.contains('remove-item')) {
-    if (confirm('Are you sure?')) {
-      removeItemFromLocalStorage(e.target.parentElement.parentElement.firstChild.textContent);
-      e.target.parentElement.parentElement.remove()
+  const removeButton = e.target.closest(".remove-item");
 
-      // Clear UI in case of no items
+  if (removeButton) {
+    if (confirm("Are you sure?")) {
+      const li = removeButton.parentElement;
+      removeItemFromLocalStorage(li.firstChild.textContent);
+      li.remove();
       clearUI();
     }
-  } else if(e.target.tagName === 'LI') {
+  } else if (e.target.tagName === "LI") {
     setItemToEditMode(e.target);
   }
 }
 
 // Clear all items from the list
-function clearAll(e) { 
-  if(e.target.classList.contains('btn-clear')) {
-    if(confirm('Are you sure?')) {
+function clearAll(e) {
+  if (e.target.classList.contains("btn-clear")) {
+    if (confirm("Are you sure?")) {
       const itemsArray = Array.from(itemList.children);
-      itemsArray.forEach(item => item.remove());
+      itemsArray.forEach((item) => item.remove());
       localStorage.clear();
       clearUI();
     }
@@ -137,27 +139,27 @@ function clearAll(e) {
 
 // Clear UI in case of no items
 function clearUI() {
-  const items = itemList.querySelectorAll('li');
-  if(items.length > 0) {
-    document.querySelector('.filter').style.display = 'block'
-    document.querySelector('.btn-clear').style.display = 'block'
+  const items = itemList.querySelectorAll("li");
+  if (items.length > 0) {
+    document.querySelector(".filter").style.display = "block";
+    document.querySelector(".btn-clear").style.display = "block";
   } else {
-    document.querySelector('.filter').style.display = 'none'
-    document.querySelector('.btn-clear').style.display = 'none'
+    document.querySelector(".filter").style.display = "none";
+    document.querySelector(".btn-clear").style.display = "none";
   }
 }
 
 // Filter items
-function filterItems(e) { 
+function filterItems(e) {
   e.preventDefault();
   const text = e.target.value.toLowerCase();
-  const items = itemList.querySelectorAll('li');
-  items.forEach(item => { 
+  const items = itemList.querySelectorAll("li");
+  items.forEach((item) => {
     const itemName = item.firstChild.textContent.toLowerCase();
-    if (text === '' || itemName.includes(text)) {
-      item.style.display = 'flex';
+    if (text === "" || itemName.includes(text)) {
+      item.style.display = "flex";
     } else {
-      item.style.display = 'none';
+      item.style.display = "none";
     }
   });
 }
@@ -183,64 +185,65 @@ function addItemToDOM(item) {
 // Add item to local storage
 function addItemToLocalStorage(item) {
   let itemsFromLocalStorage;
-  if (localStorage.getItem('items') === null) {
+  if (localStorage.getItem("items") === null) {
     itemsFromLocalStorage = [];
   } else {
-    itemsFromLocalStorage = JSON.parse(localStorage.getItem('items'));
+    itemsFromLocalStorage = JSON.parse(localStorage.getItem("items"));
   }
 
   itemsFromLocalStorage.push(item);
 
-  localStorage.setItem('items', JSON.stringify(itemsFromLocalStorage));
+  localStorage.setItem("items", JSON.stringify(itemsFromLocalStorage));
 }
 
 // Get items from local storage
-function getItemsFromLocalStorage() { 
+function getItemsFromLocalStorage() {
   let itemsFromLocalStorage;
-  if (localStorage.getItem('items') === null) { 
+  if (localStorage.getItem("items") === null) {
     return;
   } else {
-    itemsFromLocalStorage = JSON.parse(localStorage.getItem('items'));
+    itemsFromLocalStorage = JSON.parse(localStorage.getItem("items"));
   }
-  itemsFromLocalStorage.forEach(item => addItemToDOM(item));
+  itemsFromLocalStorage.forEach((item) => addItemToDOM(item));
 }
 
 // change an item in local storage
-function changeItemInLocalStorage(item, newItem) { 
+function changeItemInLocalStorage(item, newItem) {
   let itemsFromLocalStorage;
-  if (localStorage.getItem('items') === null) { 
+  if (localStorage.getItem("items") === null) {
     return;
   } else {
-    itemsFromLocalStorage = JSON.parse(localStorage.getItem('items'));
+    itemsFromLocalStorage = JSON.parse(localStorage.getItem("items"));
   }
 
-  itemsFromLocalStorage.forEach((itemFromLocalStorage, index) => { 
+  itemsFromLocalStorage.forEach((itemFromLocalStorage, index) => {
     if (item === itemFromLocalStorage) {
       itemsFromLocalStorage[index] = newItem;
-      localStorage.setItem('items', JSON.stringify(itemsFromLocalStorage));
+      localStorage.setItem("items", JSON.stringify(itemsFromLocalStorage));
     }
   });
 }
 
 // Remove item from local storage
-function removeItemFromLocalStorage(item) { 
+function removeItemFromLocalStorage(item) {
   let itemsFromLocalStorage;
-  if (localStorage.getItem('items') === null) { 
+  if (localStorage.getItem("items") === null) {
     return;
   } else {
-    itemsFromLocalStorage = JSON.parse(localStorage.getItem('items'));
+    itemsFromLocalStorage = JSON.parse(localStorage.getItem("items"));
   }
 
-  itemsFromLocalStorage = itemsFromLocalStorage.filter((itemFromLocalStorage) => item !== itemFromLocalStorage);
-  localStorage.setItem('items', JSON.stringify(itemsFromLocalStorage));
+  itemsFromLocalStorage = itemsFromLocalStorage.filter(
+    (itemFromLocalStorage) => item !== itemFromLocalStorage,
+  );
+  localStorage.setItem("items", JSON.stringify(itemsFromLocalStorage));
 }
 
 // Event Listeners
-window.addEventListener('DOMContentLoaded', getItemsFromLocalStorage);
-itemForm.addEventListener('submit', onAddItemSubmit);
-itemList.addEventListener('click', removeItem);
-clearButton.addEventListener('click', clearAll);
-itemFilter.addEventListener('input', filterItems);
-
+window.addEventListener("DOMContentLoaded", getItemsFromLocalStorage);
+itemForm.addEventListener("submit", onAddItemSubmit);
+itemList.addEventListener("click", removeItem);
+clearButton.addEventListener("click", clearAll);
+itemFilter.addEventListener("input", filterItems);
 
 clearUI();
