@@ -36,13 +36,7 @@ function createItemElement(newItem, button) {
 // Pervent duplicate items
 function isDuplicateItem(newItem) { 
   const items = Array.from(itemList.children);
-  let isDuplicate = false;
-  items.forEach((item) => { 
-    if (item.firstChild.textContent.toLowerCase() === newItem.toLowerCase()) {
-      isDuplicate = true;
-    }
-  });
-  return isDuplicate;
+  return items.some(item => item.firstChild.textContent.toLowerCase() === newItem.toLowerCase());
 }
 
 // Add the new item from the input to the list
@@ -126,8 +120,6 @@ function removeItem(e) {
     }
   } else if(e.target.tagName === 'LI') {
     setItemToEditMode(e.target);
-  } else {
-    
   }
 }
 
